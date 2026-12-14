@@ -2,6 +2,7 @@ const { Question } = require('../models/index');
 const { Answer } = require('../models/index');
 const NotFound = require('../errors/notfound.error');
 const BadRequest = require('../errors/badrequest');
+const { parseQuestionPagination } = require('../utils/question-pagination');
 const logger = require("../config/loger.config"); // Use require for CommonJS modules
 
 class QuestionRepository {
@@ -54,13 +55,22 @@ class QuestionRepository {
         }
     }
     
-    async getAllQuestions() {
+    async getAllQuestions(query = {}) {
         try {
-            const questions = await Question.find({});
-            logger.info(`Retrieved all questions`);
+            const pagination = parseQuestionPagination(query);
+            if (pagination.error) {
+                throw new BadRequest('pagination', pagination.error);
+            }
+
+            const skip = (pagination.page - 1) * pagination.limit;
+            const questions = await Question.find({})
+                .sort({ created_at: -1, _id: -1 })
+                .skip(skip)
+                .limit(pagination.limit);
+            logger.info(`Retrieved ${questions.length} questions (page ${pagination.page}, limit ${pagination.limit})`);
             return questions;
         } catch (error) {
-            logger.error('Error retrieving all questions: ', error);
+            logger.error('Error retrieving questions: ', error);
             throw error;
         }
     }

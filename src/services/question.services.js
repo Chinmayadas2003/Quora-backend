@@ -14,8 +14,8 @@ class QuestionService {
         return question;
     }
 
-    async getAllQuestions() {
-        const questions = await this.QuestionRepository.getAllQuestions();
+    async getAllQuestions(pagination) {
+        const questions = await this.QuestionRepository.getAllQuestions(pagination);
         return questions;
     }
 

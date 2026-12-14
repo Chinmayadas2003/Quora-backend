@@ -1,6 +1,7 @@
 const { QuestionService } = require('../services/index');
 const { QuestionRepository } = require('../repositories/index');
 const StatusCodes = require('http-status-codes');
+const { parseQuestionPagination } = require('../utils/question-pagination');
 
 const questionService = new QuestionService(new QuestionRepository());
 
@@ -40,10 +41,20 @@ async function searchQuestion(req, res, next) {
 
 async function getAllQuestions(req, res, next) {
     try {
-        const questions = await questionService.getAllQuestions();
+        const pagination = parseQuestionPagination(req.query);
+        if (pagination.error) {
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                success: false,
+                message: "Invalid pagination options",
+                error: { details: pagination.error },
+                data: {}
+            });
+        }
+
+        const questions = await questionService.getAllQuestions(pagination);
         return res.status(StatusCodes.OK).json({
             success: "true",
-            message: "All Questions Fetched",
+            message: "Questions Fetched",
             error: {},
             data: questions
         });

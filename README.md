@@ -43,7 +43,7 @@ Examples:
 ```text
 GET    /api/v1/users
 POST   /api/v1/questions
-GET    /api/v1/questions
+GET    /api/v1/questions?page=1&limit=20
 GET    /api/v1/questions/search?title=database
 POST   /api/v1/questions/:id/answers
 GET    /api/v1/answers/:questionId
@@ -53,6 +53,8 @@ POST   /api/v1/likes/:type/:contentId/:userId
 ```
 
 The exact required fields follow the Mongoose schemas in `src/models`. Responses use JSON and generally include `success`, `message`, and `data` fields. Use the resource identifiers returned by MongoDB for `:id` path parameters.
+
+Question list results are paginated with `page` (default `1`, maximum `10000`) and `limit` (default `20`, maximum `100`). Results are ordered newest first.
 
 ## Project layout
 
